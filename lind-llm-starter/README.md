@@ -28,6 +28,7 @@ com.lind.llm
 │   ├── model/          # 线性回归、逻辑回归、K-Means
 │   ├── train/          # 训练循环、超参、早停
 │   └── metrics/        # 回归 / 分类指标
+├── nlp/                # ✅ P0：TextAnalyzer 门面 + JDK 分词/关键词/敏感词（见 nlp/readme.md）
 ├── llm/                # 🔜 大模型：Tokenizer、Prompt、推理客户端抽象
 ├── finetune/           # 🔜 微调 / LoRA / 参数高效适配概念与实验脚手架
 └── serve/              # 🔜 模型参数动态下发、A/B、热更新（与业务结合）
@@ -92,6 +93,7 @@ double yHat = model.predict(scaler.transformFeatures(new double[]{4}));
 | 阶段 | 内容 |
 |---|---|
 | ✅ P0 | `ml`：回归 / 分类 / 聚类 + 训练与指标 + 文档 |
+| ✅ P0 | `nlp`：JDK 分词/关键词/敏感词 + `ModelNlpBackend` 扩展点（对标 Paddle 任务面） |
 | P1 | `llm`：HTTP 推理客户端抽象（OpenAI 兼容）、Prompt 模板、流式输出钩子 |
 | P2 | `finetune`：参数高效微调概念代码（LoRA 矩阵形状示意）、数据集管线 |
 | P3 | `serve`：运行时超参 / 权重版本热切换、与 Spring Boot 自动配置打通 |

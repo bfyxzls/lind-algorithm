@@ -1,17 +1,18 @@
 package com.lind.algorithm.otp;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 模拟服务 A 调用服务 B：用 TOTP 代替每次传递明文共享密钥。
@@ -29,7 +30,7 @@ class TotpServerToServerTest {
 	@BeforeEach
 	void setUp() {
 		clock = new AtomicLong(1_700_000_000_000L);
-		// A / B 使用同一密钥与时钟（生产中靠 NTP 对齐）
+		// A / B 使用同一密钥与时钟（生产中靠 NTP 对齐）NTP = Network Time Protocol（网络时间协议）
 		clientA = new Totp(SHARED_SECRET, 8, 30, HmacAlgorithm.SHA256, 1, clock::get);
 		serviceB = new ServiceB(
 				new TotpServiceAuthenticator(SHARED_SECRET, 8, 30, HmacAlgorithm.SHA256, 1, clock::get));
@@ -89,6 +90,30 @@ class TotpServerToServerTest {
 	@Test
 	void missingHeadersRejected() {
 		assertThrows(IllegalArgumentException.class, () -> serviceB.handle("GET", "/api/orders", Map.of(), null));
+	}
+
+	/**
+	 * 时钟偏差用<strong>可注入时钟</strong>测，不要用 {@link Thread#sleep(long)}： sleep 依赖墙钟、还有 30s
+	 * 步边界抖动，同一断言时而 true 时而 false。
+	 * <p>
+	 * 场景：客户端时间 {@code T} 出码，服务端时间 {@code T+9s} 校验，容差允许向后 8 秒 → 应通过。
+	 */
+	@Test
+	void clientNineSecondsBehindServerWithinBackwardTolerance() {
+		byte[] secret = "abc123".getBytes(StandardCharsets.UTF_8);
+		long clientEpoch = 28_000L; // 当前步末尾；+9s 服务端进入下一步
+		AtomicLong clientClock = new AtomicLong(clientEpoch);
+		Totp client = new Totp(secret, 6, 30, HmacAlgorithm.SHA1, 0, TotpClockTolerance.none(), clientClock::get);
+		String code = client.now();
+
+		AtomicLong serverClock = new AtomicLong(clientEpoch + 9_000L);
+		Totp server = new Totp(secret, 6, 30, HmacAlgorithm.SHA1, 0, new TotpClockTolerance(8, 3), serverClock::get);
+		System.out.println("server code: " + server.now() + "\nclient code:" + code);
+		assertTrue(server.verify(code), "向后 8s 应覆盖客户端慢 9s 且跨步");
+
+		Totp strict = new Totp(secret, 6, 30, HmacAlgorithm.SHA1, 0, new TotpClockTolerance(2, 3), serverClock::get);
+		assertFalse(strict.verify(code), "仅向后 2s 时拉不回上一时间步的码");
+		System.out.println("server code: " + server.now() + "\nclient code:" + code);
 	}
 
 	/**

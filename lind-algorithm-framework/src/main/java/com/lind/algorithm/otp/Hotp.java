@@ -103,6 +103,26 @@ public final class Hotp {
 		return verify(code, expectedCounter) >= 0;
 	}
 
+	/**
+	 * 在闭区间 {@code [firstStepInclusive, lastStepInclusive]} 内查找匹配码。
+	 */
+	public long verifyInStepRange(String code, long firstStepInclusive, long lastStepInclusive) {
+		Objects.requireNonNull(code, "code");
+		if (firstStepInclusive < 0 || lastStepInclusive < firstStepInclusive) {
+			throw new IllegalArgumentException("invalid step range");
+		}
+		String normalized = code.trim();
+		if (normalized.length() != digits || !normalized.chars().allMatch(Character::isDigit)) {
+			return -1L;
+		}
+		for (long c = firstStepInclusive; c <= lastStepInclusive; c++) {
+			if (constantTimeEquals(generate(c), normalized)) {
+				return c;
+			}
+		}
+		return -1L;
+	}
+
 	public int digits() {
 		return digits;
 	}

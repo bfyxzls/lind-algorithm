@@ -8,6 +8,7 @@
 |---|---|
 | `Hotp` | 基于计数器的 OTP；验证支持滑动窗口 |
 | `Totp` | 基于时间步的 OTP；验证为滑动时间窗口 |
+| `TotpClockTolerance` | 验证时秒级时钟容差（向前 / 向后） |
 | `HmacAlgorithm` | `SHA1` / `SHA256` / `SHA512` |
 | `Base32` | 密钥 Base32 编解码（Authenticator 常见格式） |
 
@@ -30,8 +31,22 @@ window = 1 时（默认）：
 |---|---|---|
 | `digits` | 6 | 验证码位数，可设 6–8 |
 | `periodSeconds` | 30 | 时间步长（秒） |
-| `window` | 1 | 滑动窗口半径（步数）；`0` 表示仅当前步 |
+| `window` | 1 | 滑动窗口半径（**步数**）；`0` 表示仅当前步 |
+| `clockTolerance` | 无参构造 / `fromBase32` 为前后 **5 秒** | {@link TotpClockTolerance}，按秒再扩一步可接受区间 |
 | `algorithm` | SHA1 | HMAC 算法 |
+
+### 秒级容差（向前 / 向后几秒）
+
+步级 `window` 适合「整步」滑动；若只关心时钟差几秒，用 `TotpClockTolerance`：
+
+```java
+// 前后各 5 秒（默认工厂）
+Totp totp = new Totp(secret, 6, 30, HmacAlgorithm.SHA1, 0, TotpClockTolerance.symmetric(5));
+// 客户端慢 8 秒、服务端只允许多容忍 8 秒后退
+Totp server = new Totp(secret, 6, 30, HmacAlgorithm.SHA1, 0, new TotpClockTolerance(8, 3));
+```
+
+验证时合并：`[当前步 ± window]` 与 `[epoch - backward, epoch + forward]` 覆盖到的所有时间步。
 
 ## 示例
 

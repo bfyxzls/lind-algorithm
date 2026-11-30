@@ -19,6 +19,11 @@
     </description>
 
     <dependencies>
+        <dependency>
+            <groupId>com.lind</groupId>
+            <artifactId>lind-algorithm-framework</artifactId>
+        </dependency>
+
         <!-- 后续接入 Spring Boot 自动配置时使用；当前 ml 包为纯 JDK 教学实现 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

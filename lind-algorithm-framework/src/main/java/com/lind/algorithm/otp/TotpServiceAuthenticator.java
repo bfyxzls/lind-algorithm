@@ -22,18 +22,30 @@ public final class TotpServiceAuthenticator {
 
 	public TotpServiceAuthenticator(byte[] sharedSecret) {
 		this(sharedSecret, Totp.DEFAULT_DIGITS, Totp.DEFAULT_PERIOD_SECONDS, HmacAlgorithm.SHA1, Totp.DEFAULT_WINDOW,
-				System::currentTimeMillis);
+				TotpClockTolerance.DEFAULT, System::currentTimeMillis);
 	}
 
 	public TotpServiceAuthenticator(byte[] sharedSecret, int digits, long periodSeconds, HmacAlgorithm algorithm,
 			int window) {
-		this(sharedSecret, digits, periodSeconds, algorithm, window, System::currentTimeMillis);
+		this(sharedSecret, digits, periodSeconds, algorithm, window, TotpClockTolerance.DEFAULT,
+				System::currentTimeMillis);
+	}
+
+	public TotpServiceAuthenticator(byte[] sharedSecret, int digits, long periodSeconds, HmacAlgorithm algorithm,
+			int window, TotpClockTolerance clockTolerance) {
+		this(sharedSecret, digits, periodSeconds, algorithm, window, clockTolerance, System::currentTimeMillis);
 	}
 
 	TotpServiceAuthenticator(byte[] sharedSecret, int digits, long periodSeconds, HmacAlgorithm algorithm, int window,
 			LongSupplier clockMillis) {
+		this(sharedSecret, digits, periodSeconds, algorithm, window, TotpClockTolerance.DEFAULT, clockMillis);
+	}
+
+	TotpServiceAuthenticator(byte[] sharedSecret, int digits, long periodSeconds, HmacAlgorithm algorithm, int window,
+			TotpClockTolerance clockTolerance, LongSupplier clockMillis) {
 		Objects.requireNonNull(clockMillis, "clockMillis");
-		this.totp = new Totp(sharedSecret, digits, periodSeconds, algorithm, window, clockMillis);
+		Objects.requireNonNull(clockTolerance, "clockTolerance");
+		this.totp = new Totp(sharedSecret, digits, periodSeconds, algorithm, window, clockTolerance, clockMillis);
 		this.clockMillis = clockMillis;
 	}
 

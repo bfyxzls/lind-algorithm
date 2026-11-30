@@ -13,7 +13,6 @@ public final class Vectors {
 
 	/**
 	 * 计算两个向量的点积（内积）。
-	 *
 	 * @param a 第一个向量，非空
 	 * @param b 第二个向量，非空且长度与 a 相同
 	 * @return 点积值（标量）
@@ -29,7 +28,6 @@ public final class Vectors {
 
 	/**
 	 * 计算两个向量的和（逐元素相加）。
-	 *
 	 * @param a 第一个向量，非空
 	 * @param b 第二个向量，非空且长度与 a 相同
 	 * @return 新的向量，长度与输入相同；不会修改输入数组
@@ -42,10 +40,9 @@ public final class Vectors {
 		}
 		return out;
 	}
-	
+
 	/**
 	 * 对向量按给定因子逐元素缩放。
-	 *
 	 * @param a 向量，非空
 	 * @param factor 缩放因子
 	 * @return 缩放后的新向量，不修改输入数组
@@ -61,7 +58,6 @@ public final class Vectors {
 
 	/**
 	 * 计算向量的 L2（Euclidean）范数，即 sqrt(sum_i a[i]^2)。
-	 *
 	 * @param a 输入向量，非空
 	 * @return 向量的 L2 范数（非负实数）
 	 */
@@ -76,7 +72,6 @@ public final class Vectors {
 
 	/**
 	 * 返回向量的浅拷贝（数组复制）。
-	 *
 	 * @param a 要复制的向量，非空
 	 * @return 包含相同元素的新数组
 	 */
@@ -86,7 +81,6 @@ public final class Vectors {
 
 	/**
 	 * 验证两个向量长度是否相同并且非空；否则抛出异常。
-	 *
 	 * @param a 第一个向量，非空
 	 * @param b 第二个向量，非空
 	 * @throws IllegalArgumentException 如果两者长度不相等

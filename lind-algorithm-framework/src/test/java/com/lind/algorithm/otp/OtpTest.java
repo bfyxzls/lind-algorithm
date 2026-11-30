@@ -57,6 +57,39 @@ class OtpTest {
 	}
 
 	@Test
+	void totpClockToleranceAcceptsCrossStepWithinSeconds() {
+		AtomicLong clientClock = new AtomicLong(28_000L); // step 0，临近 30s 边界
+		Totp client = new Totp(SEED_SHA1, 6, 30, HmacAlgorithm.SHA1, 0, TotpClockTolerance.none(), clientClock::get);
+		String code = client.now();
+
+		AtomicLong serverClock = new AtomicLong(32_000L); // step 1，比客户端快 4 秒
+		Totp server = new Totp(SEED_SHA1, 6, 30, HmacAlgorithm.SHA1, 0, TotpClockTolerance.symmetric(5),
+				serverClock::get);
+		assertTrue(server.verify(code));
+
+		serverClock.set(38_000L); // 快 10 秒，超出 ±5 秒容差且不同步
+		Totp strict = new Totp(SEED_SHA1, 6, 30, HmacAlgorithm.SHA1, 0, TotpClockTolerance.symmetric(5),
+				serverClock::get);
+		assertFalse(strict.verify(code));
+	}
+
+	@Test
+	void totpAsymmetricToleranceBackwardVsForward() {
+		AtomicLong clientClock = new AtomicLong(5_000L);
+		Totp client = new Totp(SEED_SHA1, 6, 10, HmacAlgorithm.SHA1, 0, TotpClockTolerance.none(), clientClock::get);
+		String code = client.now();
+
+		AtomicLong serverClock = new AtomicLong(12_000L); // 客户端慢 7 秒
+		Totp allowBackwardOnly = new Totp(SEED_SHA1, 6, 10, HmacAlgorithm.SHA1, 0, new TotpClockTolerance(8, 0),
+				serverClock::get);
+		assertTrue(allowBackwardOnly.verify(code));
+
+		Totp noBackward = new Totp(SEED_SHA1, 6, 10, HmacAlgorithm.SHA1, 0, new TotpClockTolerance(2, 5),
+				serverClock::get);
+		assertFalse(noBackward.verify(code));
+	}
+
+	@Test
 	void totpRfc6238Sha1EightDigits() {
 		Totp totp = new Totp(SEED_SHA1, 8, 30, HmacAlgorithm.SHA1, 0);
 		assertEquals("94287082", totp.generateAt(59_000L));
