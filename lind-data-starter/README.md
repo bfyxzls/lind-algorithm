@@ -23,7 +23,7 @@ Spring Boot 3 Starter：在官方 Spring Data Redis / MongoDB / Elasticsearch、
   <version>${project.version}</version>
 </dependency>
 
-<!-- 按需引入官方 Starter（本模块对它们为 optional） -->
+<!-- 引用本 starter 时会传递以下依赖；若仅用配置开关、暂不接中间件，请配 lind.data.*.enabled=false（见下文） -->
 <dependency>
   <groupId>org.springframework.boot</groupId>
   <artifactId>spring-boot-starter-data-redis</artifactId>
@@ -69,6 +69,15 @@ Spring Boot 3 Starter：在官方 Spring Data Redis / MongoDB / Elasticsearch、
 | `lind.data.doris.enabled` | `false` | `DataSource`（可选）+ `JdbcTemplate` + `DorisStreamLoad` + `LindSpringDoris` |
 
 连接信息使用 Spring Boot 官方属性；HBase / Doris 使用 `lind.data.hbase.*` / `lind.data.doris.*`，详见对应包文档。
+
+### `enabled=false` 时会发生什么？
+
+`LindDataProperties`（`lind.data.*`）的 `enabled` 同时管两件事：
+
+1. **Lind 场景 Bean**：各 `*StarterAutoConfiguration` 上的 `@ConditionalOnProperty` 为 `false` 时不注册 `LindSpringRedis` 等。
+2. **生态 AutoConfiguration**：`LindDataMiddlewareAutoConfigurationExcludeEnvironmentPostProcessor` 会把 Spring Boot（及 Redisson）对应自动配置写入 `spring.autoconfigure.exclude`，避免未装中间件或不想连库时仍初始化 `RedisConnectionFactory` 等。
+
+仅引用 `lind-data-starter`、且各项 `enabled=false` 时，**不必**在业务 `pom` 里引入 Redis/Mongo/ES 等 starter。要用某中间件时：显式加依赖 + 将该中间件的 `lind.data.*.enabled=true` + 配置官方连接属性。
 
 ## 快速用法
 

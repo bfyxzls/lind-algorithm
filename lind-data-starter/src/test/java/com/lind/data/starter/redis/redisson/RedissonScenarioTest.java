@@ -153,9 +153,12 @@ class RedissonScenarioTest {
 
 	@Test
 	void autoConfigurationCreatesBean() {
-		RedissonStarterAutoConfiguration config = new RedissonStarterAutoConfiguration();
-		LindRedisson bean = config.lindRedisson(client);
-		assertThat(bean.client()).isSameAs(client);
+		new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+				.withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
+						com.lind.data.starter.LindDataPropertiesAutoConfiguration.class,
+						RedissonStarterAutoConfiguration.class))
+				.withBean(RedissonClient.class, () -> client)
+				.run(ctx -> assertThat(ctx.getBean(LindRedisson.class).client()).isSameAs(client));
 	}
 
 }

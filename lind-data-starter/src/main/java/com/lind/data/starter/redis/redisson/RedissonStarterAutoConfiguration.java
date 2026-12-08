@@ -1,32 +1,35 @@
 package com.lind.data.starter.redis.redisson;
 
-import com.lind.data.starter.LindDataProperties;
 import org.redisson.api.RedissonClient;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 
 /**
  * Redisson 场景自动配置：存在 {@link RedissonClient} 时装配 {@link LindRedisson}。
- * <p>
- * {@code RedissonClient} 通常由 {@code redisson-spring-boot-starter} 根据
- * {@code spring.data.redis.*} 自动创建。
  */
 @AutoConfiguration
-@ConditionalOnClass(RedissonClient.class)
+@ConditionalOnClass(name = "org.redisson.api.RedissonClient")
 @ConditionalOnProperty(prefix = "lind.data.redisson", name = "enabled", havingValue = "true", matchIfMissing = true)
-@EnableConfigurationProperties(LindDataProperties.class)
+@Import(RedissonStarterAutoConfiguration.RedissonBeans.class)
 public class RedissonStarterAutoConfiguration {
 
-	@Bean
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnClass(name = "org.redisson.api.RedissonClient")
 	@ConditionalOnBean(RedissonClient.class)
-	@ConditionalOnMissingBean
-	public LindRedisson lindRedisson(RedissonClient redissonClient) {
-		return new LindRedisson(redissonClient);
+	static class RedissonBeans {
+
+		@Bean
+		@ConditionalOnMissingBean
+		LindRedisson lindRedisson(RedissonClient redissonClient) {
+			return new LindRedisson(redissonClient);
+		}
+
 	}
 
 }

@@ -32,7 +32,8 @@ class StarterAutoConfigurationTest {
 	@Test
 	void redisRegistersAndCanDisable() {
 		ApplicationContextRunner runner = new ApplicationContextRunner()
-				.withConfiguration(AutoConfigurations.of(RedisStarterAutoConfiguration.class))
+				.withConfiguration(AutoConfigurations.of(LindDataPropertiesAutoConfiguration.class,
+						RedisStarterAutoConfiguration.class))
 				.withBean(StringRedisTemplate.class, () -> mock(StringRedisTemplate.class));
 
 		runner.run(ctx -> assertThat(ctx).hasSingleBean(LindSpringRedis.class));
@@ -43,7 +44,8 @@ class StarterAutoConfigurationTest {
 	@Test
 	void redissonRegistersAndCanDisable() {
 		ApplicationContextRunner runner = new ApplicationContextRunner()
-				.withConfiguration(AutoConfigurations.of(RedissonStarterAutoConfiguration.class))
+				.withConfiguration(AutoConfigurations.of(LindDataPropertiesAutoConfiguration.class,
+						RedissonStarterAutoConfiguration.class))
 				.withBean(RedissonClient.class, () -> mock(RedissonClient.class));
 
 		runner.run(ctx -> assertThat(ctx).hasSingleBean(LindRedisson.class));
@@ -54,7 +56,8 @@ class StarterAutoConfigurationTest {
 	@Test
 	void elasticsearchRegistersAndCanDisable() {
 		ApplicationContextRunner runner = new ApplicationContextRunner()
-				.withConfiguration(AutoConfigurations.of(ElasticsearchStarterAutoConfiguration.class))
+				.withConfiguration(AutoConfigurations.of(LindDataPropertiesAutoConfiguration.class,
+						ElasticsearchStarterAutoConfiguration.class))
 				.withBean(ElasticsearchOperations.class, () -> mock(ElasticsearchOperations.class));
 
 		runner.run(ctx -> assertThat(ctx).hasSingleBean(LindSpringElasticsearch.class));
@@ -64,8 +67,8 @@ class StarterAutoConfigurationTest {
 
 	@Test
 	void hbaseDisabledByDefaultAndRegistersWhenEnabledWithConnection() {
-		ApplicationContextRunner runner = new ApplicationContextRunner()
-				.withConfiguration(AutoConfigurations.of(HBaseStarterAutoConfiguration.class));
+		ApplicationContextRunner runner = new ApplicationContextRunner().withConfiguration(
+				AutoConfigurations.of(LindDataPropertiesAutoConfiguration.class, HBaseStarterAutoConfiguration.class));
 
 		runner.run(ctx -> {
 			assertThat(ctx).doesNotHaveBean(LindHBaseTemplate.class);
@@ -79,8 +82,8 @@ class StarterAutoConfigurationTest {
 
 	@Test
 	void dorisDisabledByDefaultAndRegistersWhenEnabledWithJdbc() {
-		ApplicationContextRunner runner = new ApplicationContextRunner()
-				.withConfiguration(AutoConfigurations.of(DorisStarterAutoConfiguration.class));
+		ApplicationContextRunner runner = new ApplicationContextRunner().withConfiguration(
+				AutoConfigurations.of(LindDataPropertiesAutoConfiguration.class, DorisStarterAutoConfiguration.class));
 
 		runner.run(ctx -> {
 			assertThat(ctx).doesNotHaveBean(LindSpringDoris.class);

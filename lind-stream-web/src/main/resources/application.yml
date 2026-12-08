@@ -17,7 +17,18 @@ lind:
       flush-chars: 16
       # 想靠字符阈值攒大包：max-delay 要大于「攒满所需时间」；否则一直被时间窗截断
       max-delay: 3s
-
+  data:
+    # 关闭后：不注册 Lind 场景 Bean，并排除 Spring Boot 对应 AutoConfiguration（无需这些 jar 也能启动）
+    redis:
+      enabled: false
+    redisson:
+      enabled: false
+    mongo:
+      enabled: false
+    doris:
+      enabled: false
+    elasticsearch:
+      enabled: false
 logging:
   level:
     com.lind.stream: INFO

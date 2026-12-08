@@ -1,0 +1,4 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.lind.data.starter.LindDataMiddlewareAutoConfigurationExcludeEnvironmentPostProcessor
+org.springframework.context.ApplicationListener=\
+com.lind.data.starter.LindDataMiddlewareExcludeApplicationListener

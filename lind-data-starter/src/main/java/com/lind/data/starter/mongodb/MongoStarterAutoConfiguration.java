@@ -1,26 +1,32 @@
 package com.lind.data.starter.mongodb;
 
-import com.lind.data.starter.LindDataProperties;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.mongodb.core.MongoTemplate;
 
 @AutoConfiguration
-@ConditionalOnClass(MongoTemplate.class)
+@ConditionalOnClass(name = "org.springframework.data.mongodb.core.MongoTemplate")
 @ConditionalOnProperty(prefix = "lind.data.mongo", name = "enabled", havingValue = "true", matchIfMissing = true)
-@EnableConfigurationProperties(LindDataProperties.class)
+@Import(MongoStarterAutoConfiguration.MongoBeans.class)
 public class MongoStarterAutoConfiguration {
 
-	@Bean
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnClass(name = "org.springframework.data.mongodb.core.MongoTemplate")
 	@ConditionalOnBean(MongoTemplate.class)
-	@ConditionalOnMissingBean
-	public LindSpringMongo lindSpringMongo(MongoTemplate mongoTemplate) {
-		return new LindSpringMongo(mongoTemplate);
+	static class MongoBeans {
+
+		@Bean
+		@ConditionalOnMissingBean
+		LindSpringMongo lindSpringMongo(MongoTemplate mongoTemplate) {
+			return new LindSpringMongo(mongoTemplate);
+		}
+
 	}
 
 }

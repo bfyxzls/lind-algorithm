@@ -3,7 +3,18 @@ package com.lind.data.starter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * lind-data-starter 配置前缀：{@code lind.data.*}
+ * lind-data-starter 统一配置绑定，前缀 {@code lind.data.*}。
+ * <p>
+ * 各子项的 {@code enabled} 控制两层行为：
+ * <ol>
+ * <li><strong>Lind 场景 Bean</strong>（如 {@code LindSpringRedis}）：对应
+ * {@code *StarterAutoConfiguration} 上的 {@code @ConditionalOnProperty}。</li>
+ * <li><strong>Spring Boot / 三方 Starter 自动配置</strong>：当 {@code enabled=false} 时，由
+ * {@link LindDataMiddlewareAutoConfigurationExcludeEnvironmentPostProcessor} 写入
+ * {@code spring.autoconfigure.exclude}，避免仍拉起 Redis/Mongo/ES 等客户端。</li>
+ * </ol>
+ * 引用 {@code lind-data-starter} 会传递中间件相关依赖；若暂时不用某中间件，将该端 {@code enabled} 设为
+ * {@code false}（并确保未配置会触发连接的 {@code spring.data.*} / {@code spring.elasticsearch.*} 等属性）。
  */
 @ConfigurationProperties(prefix = "lind.data")
 public class LindDataProperties {

@@ -1,3 +1,4 @@
+com.lind.data.starter.LindDataPropertiesAutoConfiguration
 com.lind.data.starter.redis.RedisStarterAutoConfiguration
 com.lind.data.starter.redis.redisson.RedissonStarterAutoConfiguration
 com.lind.data.starter.mongodb.MongoStarterAutoConfiguration
