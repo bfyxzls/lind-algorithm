@@ -34,7 +34,7 @@
         <junit.version>5.11.4</junit.version>
         <spring-boot.version>3.3.5</spring-boot.version>
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
         <lombok.version>1.18.36</lombok.version>
         <logback.version>1.5.32</logback.version>
         <jedis.version>5.2.0</jedis.version>
@@ -164,6 +164,7 @@
     <build>
         <pluginManagement>
             <plugins>
+                <!-- maven 构建过程中负责编译阶段的核心插件，默认绑定在 compile 生命周期上,。当你执行 mvn compile 或 mvn install 等命令时，它会自动调用 JDK 中的 javac 编译器，将 src/main/java 下的源代码编译为可在 JVM 上运行的字节码文件-->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -173,11 +174,38 @@
                         <parameters>true</parameters>
                     </configuration>
                 </plugin>
+                <!-- Maven 生态中最核心的测试插件，它的根本作用是在构建过程中自动发现并执行项目的单元测试-->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
+                    <configuration>
+                        <!-- 1. 内存与编码：使用 @{argLine} 保留 JaCoCo 等插件的注入 -->
+                        <argLine>
+                            @{argLine}
+                            -Dfile.encoding=${project.build.sourceEncoding}
+                        </argLine>
+                        <!-- 2. 进程控制：1C 兼顾速度与稳定 -->
+                        <forkCount>1C</forkCount>
+                        <reuseForks>true</reuseForks>
+
+                        <!-- 3. 测试筛选：只运行单元测试 -->
+                        <includes>
+                            <include>**/*Test.java</include>
+                        </includes>
+                        <excludes>
+                            <exclude>**/*IT.java</exclude>
+                        </excludes>
+
+                        <!-- 4. 行为控制：快速失败，且无测试时明确报错 -->
+                        <skipAfterFailureCount>1</skipAfterFailureCount>
+                        <failIfNoTests>true</failIfNoTests>
+
+                        <!-- 5. CI 日志可读性 -->
+                        <useFile>false</useFile>
+                    </configuration>
                 </plugin>
+                <!-- spring-boot-maven-plugin将应用打包成可以直接运行的“胖 JAR”（或 WAR），并支持在开发时直接运行应用-->
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
@@ -190,10 +218,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
             </plugin>
-<!--            <plugin>-->
-<!--                <groupId>org.apache.maven.plugins</groupId>-->
-<!--                <artifactId>maven-surefire-plugin</artifactId>-->
-<!--            </plugin>-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+            </plugin>
+
             <!--代码格式插件，默认使用spring 规则 ./mvnw spring-javaformat:apply
             在进行ctrl+alt+L组合键进行代码格式化时，样式也会生效的 -->
             <plugin>
